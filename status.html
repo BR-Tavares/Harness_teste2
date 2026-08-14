@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Status dos Engines de IA</title>
+    <style>
+        /* Estilização Base (Zero-Dependency) */
+        :root {
+            --bg-color: #f4f4f9;
+            --text-color: #333333;
+            --table-bg: #ffffff;
+            --table-header-bg: #2c3e50;
+            --table-header-text: #ffffff;
+            --border-color: #dddddd;
+            --row-hover: #f1f1f1;
+            
+            /* Cores Semânticas */
+            --status-online-bg: #d4edda;
+            --status-online-text: #155724;
+            --status-offline-bg: #f8d7da;
+            --status-offline-text: #721c24;
+            --status-unknown-bg: #fff3cd;
+            --status-unknown-text: #856404;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        h1 {
+            color: var(--table-header-bg);
+            margin-bottom: 1.5rem;
+            text-align: center;
+        }
+
+        /* Estrutura da Tabela */
+        table {
+            width: 100%;
+            max-width: 900px;
+            border-collapse: collapse;
+            background-color: var(--table-bg);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            border-radius: 8px;
+            overflow: hidden;
+            margin-bottom: 2rem;
+        }
+
+        th, td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        th {
+            background-color: var(--table-header-bg);
+            color: var(--table-header-text);
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.9rem;
+            letter-spacing: 0.05em;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tr:hover {
+            background-color: var(--row-hover);
+        }
+
+        /* Classes Semânticas de Status */
+        .badge {
+            padding: 0.35em 0.65em;
+            border-radius: 4px;
+            font-weight: 700;
+            font-size: 0.85em;
+            display: inline-block;
+            text-transform: uppercase;
+        }
+
+        .status-online {
+            background-color: var(--status-online-bg);
+            color: var(--status-online-text);
+        }
+
+        .status-offline {
+            background-color: var(--status-offline-bg);
+            color: var(--status-offline-text);
+        }
+
+        .status-unknown {
+            background-color: var(--status-unknown-bg);
+            color: var(--status-unknown-text);
+        }
+
+        .empty-state {
+            text-align: center;
+            color: #666;
+            font-style: italic;
+        }
+
+        /* Estilização de Erro (Graceful Degradation) */
+        .error-container {
+            background-color: var(--status-unknown-bg);
+            color: var(--status-unknown-text);
+            border: 1px solid #ffeeba;
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+            max-width: 900px;
+            width: 100%;
+            box-sizing: border-box;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+            display: none; /* Oculto por padrão */
+        }
+
+        .error-title {
+            font-weight: bold;
+            font-size: 1.1rem;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Status de Saúde dos Engines</h1>
+
+    <!-- Container de Erro para Graceful Degradation (SHOULD-01) -->
+    <div id="error-container" class="error-container">
+        <div class="error-title">⚠️ Aviso de Restrição de Leitura (CORS)</div>
+        <div id="error-message">
+            O navegador bloqueou a leitura do arquivo <strong>engine_health.json</strong> via protocolo <code>file://</code> devido a políticas de segurança estritas. 
+            <br><br>
+            <strong>Como resolver:</strong> Certifique-se de que o arquivo JSON foi gerado no mesmo diretório desta página. Caso o erro persista, pode ser necessário ajustar as flags de segurança do seu navegador para permitir leitura de arquivos locais, ou utilizar um ambiente compatível.
+        </div>
+    </div>
+
+    <!-- Tabela com as 4 colunas especificadas -->
+    <table>
+        <thead>
+            <tr>
+                <th>Nome</th>
+                <th>Status</th>
+                <th>Latência (ms)</th>
+                <th>Horário</th>
+            </tr>
+        </thead>
+        <tbody id="status-table-body">
+            <tr>
+                <td colspan="4" class="empty-state">Aguardando carregamento dos dados...</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <!-- JavaScript Nativo -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const tableBody = document.getElementById('status-table-body');
+            const errorContainer = document.getElementById('error-container');
+
+            // Função para determinar a classe CSS semântica baseada no status
+            const getStatusClass = (statusString) => {
+                const normalizedStatus = (statusString || '').trim().toLowerCase();
+                if (['online', 'healthy', 'ok', 'ativo'].includes(normalizedStatus)) {
+                    return 'status-online';
+                } else if (['offline', 'failure', 'error', 'inativo', 'falha'].includes(normalizedStatus)) {
+                    return 'status-offline';
+                }
+                return 'status-unknown';
+            };
+
+            // Função para formatar o horário para padrão humano (SHOULD-03)
+            const formatTime = (timeValue) => {
+                if (!timeValue) return '-';
+                
+                let dateObj;
+                
+                // Verifica se é um timestamp numérico (Epoch)
+                if (!isNaN(timeValue) && timeValue !== null && timeValue !== '') {
+                    const numTime = Number(timeValue);
+                    // Se for menor que 10000000000, provavelmente está em segundos, então converte para ms
+                    dateObj = new Date(numTime < 10000000000 ? numTime * 1000 : numTime);
+                } else {
+                    // Tenta fazer o parse de string (ISO 8601, etc)
+                    dateObj = new Date(timeValue);
+                }
+
+                // Se a data for inválida, retorna o valor original como fallback
+                if (isNaN(dateObj.getTime())) {
+                    return timeValue;
+                }
+
+                const pad = (n) => n.toString().padStart(2, '0');
+                const day = pad(dateObj.getDate());
+                const month = pad(dateObj.getMonth() + 1);
+                const year = dateObj.getFullYear();
+                const hours = pad(dateObj.getHours());
+                const minutes = pad(dateObj.getMinutes());
+                const seconds = pad(dateObj.getSeconds());
+
+                return `${day}/${month}/${year} ${hours}:${minutes}:${seconds}`;
+            };
+
+            // Função para renderizar uma linha da tabela
+            const renderRow = (engine) => {
+                const tr = document.createElement('tr');
+                
+                // Coluna 1: Nome
+                const tdName = document.createElement('td');
+                tdName.textContent = engine.nome || engine.name || 'Desconhecido';
+                tr.appendChild(tdName);
+                
+                // Coluna 2: Status
+                const tdStatus = document.createElement('td');
+                const statusBadge = document.createElement('span');
+                const statusText = engine.status || 'Desconhecido';
+                statusBadge.className = `badge ${getStatusClass(statusText)}`;
+                statusBadge.textContent = statusText;
+                tdStatus.appendChild(statusBadge);
+                tr.appendChild(tdStatus);
+                
+                // Coluna 3: Latência (ms)
+                const tdLatency = document.createElement('td');
+                const latency = engine.latencia !== undefined ? engine.latencia : engine.latency;
+                tdLatency.textContent = latency !== undefined && latency !== null ? latency : '-';
+                tr.appendChild(tdLatency);
+                
+                // Coluna 4: Horário (Formatado)
+                const tdTime = document.createElement('td');
+                const timeValue = engine.horario || engine.timestamp || engine.time;
+                tdTime.textContent = formatTime(timeValue);
+                tr.appendChild(tdTime);
+                
+                return tr;
+            };
+
+            // Leitura do arquivo local engine_health.json (MUST-03 e MUST-05)
+            fetch('engine_health.json')
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    tableBody.innerHTML = ''; // Limpa o estado de carregamento
+                    errorContainer.style.display = 'none'; // Garante que o erro está oculto
+                    
+                    let engines = [];
+                    if (Array.isArray(data)) {
+                        engines = data;
+                    } else if (typeof data === 'object' && data !== null) {
+                        // Caso o JSON seja um dicionário de engines
+                        engines = Object.values(data);
+                    }
+
+                    if (engines.length === 0) {
+                        tableBody.innerHTML = '<tr><td colspan="4" class="empty-state">Nenhum dado de engine encontrado no arquivo JSON.</td></tr>';
+                        return;
+                    }
+
+                    engines.forEach(engine => {
+                        tableBody.appendChild(renderRow(engine));
+                    });
+                })
+                .catch(error => {
+                    console.error('Erro ao carregar engine_health.json:', error);
+                    
+                    // Exibe a mensagem de erro amigável (Graceful Degradation - SHOULD-01)
+                    errorContainer.style.display = 'block';
+                    
+                    tableBody.innerHTML = `
+                        <tr>
+                            <td colspan="4" class="empty-state" style="color: var(--status-offline-text);">
+                                Falha ao carregar os dados. Verifique o aviso acima.
+                            </td>
+                        </tr>
+                    `;
+                });
+        });
+    </script>
+</body>
+</html>
