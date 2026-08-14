@@ -1,0 +1,136 @@
+{
+  "feature": "F01",
+  "version": "v3",
+  "timestamp": "2026-08-14T15:43:52Z",
+  "harness_ref": "v6.1",
+  "engine_requested": "auto",
+  "max_retries": 3,
+  "spec_sha256": "885734e689fe944e0fefcda6b4ec1d9f689679714796a7037ebce84a74e766d0",
+  "all_must_passed": true,
+  "files_written": [
+    "status.html"
+  ],
+  "subissues": [
+    {
+      "subissue_id": "01",
+      "subissue_file": "features/F01-status-page/v3/subissues/01-estrutura-base-e-estilizacao.md",
+      "champion_attempt": 1,
+      "compiler": "Google Gemini 3.1 Pro (gemini-3.1-pro-preview)",
+      "model": "gemini-3.1-pro-preview",
+      "score": {
+        "subissue_id": "01",
+        "attempt": 1,
+        "must_passed": 3,
+        "must_total": 3,
+        "should_passed": 1,
+        "should_total": 1,
+        "could_passed": 0,
+        "could_total": 0,
+        "all_must_passed": true,
+        "total_score": 33.0,
+        "max_possible_score": 33.0,
+        "status": "QUALIFIED"
+      },
+      "verdicts": {
+        "MUST-01": {
+          "passed": true,
+          "evidence": "O código foi entregue em um único bloco sob o marcador '=== status.html ===', indicando ser um arquivo único com o nome correto."
+        },
+        "MUST-02": {
+          "passed": true,
+          "evidence": "O arquivo utiliza apenas as tags <style> e <script> com conteúdo inline, sem a presença de tags <link rel=\"stylesheet\"> ou <script src=\"...\"> apontando para URLs externas."
+        },
+        "MUST-04": {
+          "passed": true,
+          "evidence": "A tabela HTML possui exatamente as 4 colunas exigidas no thead: <th>Nome</th>, <th>Status</th>, <th>Latência (ms)</th> e <th>Horário</th>."
+        },
+        "SHOULD-02": {
+          "passed": true,
+          "evidence": "O CSS define variáveis de cores semânticas (ex: --status-online-bg: #d4edda, --status-offline-bg: #f8d7da) e classes correspondentes (.status-online, .status-offline), que são aplicadas dinamicamente pelo JavaScript na função getStatusClass()."
+        }
+      },
+      "attempts_history": [
+        {
+          "attempt": 1,
+          "gates_ok": true,
+          "gate_problems": [],
+          "score": {
+            "subissue_id": "01",
+            "attempt": 1,
+            "must_passed": 3,
+            "must_total": 3,
+            "should_passed": 1,
+            "should_total": 1,
+            "could_passed": 0,
+            "could_total": 0,
+            "all_must_passed": true,
+            "total_score": 33.0,
+            "max_possible_score": 33.0,
+            "status": "QUALIFIED"
+          }
+        }
+      ]
+    },
+    {
+      "subissue_id": "02",
+      "subissue_file": "features/F01-status-page/v3/subissues/02-ingestao-de-dados-e-resiliencia.md",
+      "champion_attempt": 1,
+      "compiler": "Google Gemini 3.1 Pro (gemini-3.1-pro-preview)",
+      "model": "gemini-3.1-pro-preview",
+      "score": {
+        "subissue_id": "02",
+        "attempt": 1,
+        "must_passed": 2,
+        "must_total": 2,
+        "should_passed": 2,
+        "should_total": 2,
+        "could_passed": 0,
+        "could_total": 0,
+        "all_must_passed": true,
+        "total_score": 26.0,
+        "max_possible_score": 26.0,
+        "status": "QUALIFIED"
+      },
+      "verdicts": {
+        "MUST-03": {
+          "passed": true,
+          "evidence": "fetch('engine_health.json')"
+        },
+        "MUST-05": {
+          "passed": true,
+          "evidence": "O arquivo é um HTML monolítico sem dependências externas, projetado para ser aberto via protocolo file://, com tratamento específico para as restrições de CORS inerentes a este protocolo."
+        },
+        "SHOULD-01": {
+          "passed": true,
+          "evidence": "O bloco .catch(error => { ... errorContainer.style.display = 'block'; }) exibe a div #error-container que contém a mensagem amigável sobre o bloqueio de CORS no protocolo file://."
+        },
+        "SHOULD-03": {
+          "passed": true,
+          "evidence": "A função formatTime(timeValue) converte timestamps (Epoch ou ISO) e retorna no formato `${day}/${month}/${year} ${hours}:${minutes}:${seconds}`."
+        }
+      },
+      "attempts_history": [
+        {
+          "attempt": 1,
+          "gates_ok": true,
+          "gate_problems": [],
+          "score": {
+            "subissue_id": "02",
+            "attempt": 1,
+            "must_passed": 2,
+            "must_total": 2,
+            "should_passed": 2,
+            "should_total": 2,
+            "could_passed": 0,
+            "could_total": 0,
+            "all_must_passed": true,
+            "total_score": 26.0,
+            "max_possible_score": 26.0,
+            "status": "QUALIFIED"
+          }
+        }
+      ]
+    }
+  ],
+  "evaluation_note": "Score e corte de 100% MUST sao deterministicos (eval_moscow.py); os gates mecanicos tambem. O veredito criterio-a-criterio e julgamento de um segundo modelo e pode variar entre execucoes."
+}
