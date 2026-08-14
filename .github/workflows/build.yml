@@ -1,0 +1,43 @@
+name: Build Feature (Stage 3)
+
+on:
+  workflow_dispatch:
+    inputs:
+      feature_id:
+        description: "ID da Feature"
+        default: "F01"
+        type: string
+      version:
+        description: "Ciclo de maturidade (precisa ter spec e sub-issues)"
+        default: "v3"
+        type: string
+      engine:
+        description: "Engine de IA"
+        default: "auto"
+        type: choice
+        options: [auto, gemini-pro, haiku, nemotron]
+      max_retries:
+        description: "Tentativas por sub-issue"
+        default: 3
+        type: number
+      commit_mode:
+        description: "pr = abre Pull Request; direct = commita na branch"
+        default: "pr"
+        type: choice
+        options: [pr, direct]
+
+permissions:
+  contents: write
+  issues: write
+  pull-requests: write
+
+jobs:
+  build:
+    uses: BR-Tavares/Replicable_Harness_spec_gh-aw/.github/workflows/reusable-stage3-build.yml@v6.1
+    with:
+      feature_id: ${{ inputs.feature_id }}
+      version: ${{ inputs.version }}
+      engine: ${{ inputs.engine }}
+      max_retries: ${{ fromJSON(inputs.max_retries) }}
+      commit_mode: ${{ inputs.commit_mode }}
+    secrets: inherit
