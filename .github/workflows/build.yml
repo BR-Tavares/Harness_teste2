@@ -33,7 +33,7 @@ permissions:
 
 jobs:
   build:
-    uses: BR-Tavares/Replicable_Harness_spec_gh-aw/.github/workflows/reusable-stage3-build.yml@v6.2.0
+    uses: BR-Tavares/Replicable_Harness_spec_gh-aw/.github/workflows/reusable-stage3-build.yml@v7.0.0
     with:
       feature_id: ${{ inputs.feature_id }}
       version: ${{ inputs.version }}
