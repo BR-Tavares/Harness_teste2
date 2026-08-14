@@ -1,0 +1,30 @@
+{
+  "timestamp": "2026-08-14T14:32:30Z",
+  "results": [
+    {
+      "engine": "Google Gemini 3.1 Pro",
+      "status": "OK",
+      "model": "gemini-3.1-pro-preview",
+      "latency_ms": 5998.2,
+      "response_preview": "OK",
+      "error": null
+    },
+    {
+      "engine": "Anthropic Claude Haiku",
+      "status": "NO_KEY",
+      "model": null,
+      "latency_ms": null,
+      "response_preview": null,
+      "error": "Secret não configurada neste repositório."
+    },
+    {
+      "engine": "NVIDIA Nemotron 3 Ultra (OpenRouter)",
+      "status": "NO_KEY",
+      "model": null,
+      "latency_ms": null,
+      "response_preview": null,
+      "error": "Secret não configurada neste repositório."
+    }
+  ],
+  "specs": []
+}
