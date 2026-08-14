@@ -1,0 +1,11 @@
+# RESULTADOS — Teste de Campo REPLICABLE_HARNESS v6
+
+| Teste | Data/hora UTC | Run ID | Resultado | Evidência |
+|---|---|---|---|---|
+| A — Bootstrap do repo vazio | 2026-08-14T14:32Z | (push direto, sem run) | PASSOU | Commit `d80812f` em `main`: README.md, features/F01-status-page/requirement.md, .github/workflows/harness.yml, .github/workflows/healthcheck.yml |
+| B — Healthcheck de engines | 2026-08-14T14:32Z | [31809984007](https://github.com/BR-Tavares/Harness_teste2/actions/runs/31809984007) | PASSOU | Gemini `OK` (gemini-3.1-pro-preview, latência 5998.2ms); Claude Haiku `NO_KEY`; Nemotron `NO_KEY`. Commit automático `734e9a8` com engine_health.html/json (o `git add` do .json NÃO falhou, ao contrário do previsto) |
+| C — Stage 1/2 caminho limpo (F01/v0/gemini-pro) | 2026-08-14T14:33Z | [31810096841](https://github.com/BR-Tavares/Harness_teste2/actions/runs/31810096841) | PASSOU (com ressalva) | Sem menção a "compilador determinístico de fallback"; log mostra 46s de execução real (14:33:50→14:34:36); commit `776aab6` com spec_v0.md, plan_v0.md, subissues/01-html-status.md. RESSALVA: subissue gerada é genérica/desalinhada da feature (ver relatório) |
+| D — Degradação sem chave (F01/v0d/haiku) | 2026-08-14T14:36Z | [31810288165](https://github.com/BR-Tavares/Harness_teste2/actions/runs/31810288165) | PASSOU | Desfecho (a): cascata degradou automaticamente para gemini-pro. Warnings: "Engine 'haiku' falhou ou não tem credencial configurada; tentando fallback para 'gemini-pro'." e "Especificação compilada por 'gemini-pro' (fallback), não pelo engine 'haiku' solicitado." Commit `978493c` |
+| E — Repetibilidade (F01/v1/gemini-pro) | 2026-08-14T14:37Z | [31810445778](https://github.com/BR-Tavares/Harness_teste2/actions/runs/31810445778) | PASSOU (com ressalva) | Mesma árvore de arquivos e mesmas seções obrigatórias (NON-GOALS, INVARIANTS TOUCHED, CRITÉRIOS DE ACEITAÇÃO) que v0. Conteúdo textual difere como esperado (LLM). RESSALVA: subissue 01-html-status.md de v1 é byte-a-byte idêntica à de v0 (só o número de versão muda) — não reflete o conteúdo real do spec_v1.md. plan_v1.md também contém timestamp hallucinado ("2024-05-20T10:00:00Z") |
+
+Notas gerais: nenhuma das 5 execuções caiu no "compilador determinístico de fallback" (o placeholder). Todos os commits automáticos do motor foram bem-sucedidos neste ambiente.
