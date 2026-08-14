@@ -16,6 +16,15 @@ on:
         default: "gemini-pro"
         type: choice
         options: [gemini-pro, haiku, nemotron, auto]
+      commit_mode:
+        description: "pr = abre Pull Request; direct = commita na branch"
+        default: "pr"
+        type: choice
+        options: [pr, direct]
+      ghost_pipeline:
+        description: "Ghost Pipeline (roda sem IA, artefatos de placeholder — so para testar o encanamento)"
+        default: false
+        type: boolean
 
 permissions:
   contents: write
@@ -24,9 +33,11 @@ permissions:
 
 jobs:
   run-spec-and-plan:
-    uses: BR-Tavares/Replicable_Harness_spec_gh-aw/.github/workflows/reusable-harness.yml@main
+    uses: BR-Tavares/Replicable_Harness_spec_gh-aw/.github/workflows/reusable-harness.yml@v6.1
     with:
       feature_id: ${{ inputs.feature_id }}
       version: ${{ inputs.version }}
       engine: ${{ inputs.engine }}
+      commit_mode: ${{ inputs.commit_mode }}
+      ghost_pipeline: ${{ inputs.ghost_pipeline }}
     secrets: inherit
