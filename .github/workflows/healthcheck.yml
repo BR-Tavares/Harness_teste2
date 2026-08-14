@@ -1,0 +1,14 @@
+name: Engine Health Check
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  healthcheck:
+    uses: BR-Tavares/Replicable_Harness_spec_gh-aw/.github/workflows/reusable-engine-healthcheck.yml@main
+    with:
+      output_file: "engine_health.html"
+    secrets: inherit
